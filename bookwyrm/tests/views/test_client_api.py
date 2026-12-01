@@ -4,6 +4,7 @@ from datetime import timedelta
 import json
 from unittest.mock import MagicMock, patch
 
+from django.template.loader import get_template
 from django.test import TestCase
 from django.utils import timezone
 from oauth2_provider.models import AccessToken, Application
@@ -441,3 +442,14 @@ class ClientApi(TestCase):
         """400 without remote_id"""
         result = self.call("post", "/api/v1/books/resolve", {})
         self.assertEqual(result.status_code, 400)
+
+    # ------------------------------------------------------------ consent page
+
+    def test_oauth_templates_come_from_bookwyrm(self, *_):
+        """bookwyrm's templates override django-oauth-toolkit's CDN-styled ones"""
+        for name in ("oauth2_provider/base.html", "oauth2_provider/authorize.html"):
+            origin = get_template(name).origin.name
+            self.assertIn("bookwyrm/templates/oauth2_provider", origin, name)
+        base = get_template("oauth2_provider/base.html").template.source
+        self.assertIn("{% extends 'layout.html' %}", base)
+        self.assertNotIn("bootstrapcdn", base)

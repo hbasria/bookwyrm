@@ -114,10 +114,11 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
-    "oauth2_provider",
     "file_resubmit",
     "sass_processor",
     "bookwyrm",
+    # after bookwyrm, so bookwyrm/templates/oauth2_provider/ overrides its pages
+    "oauth2_provider",
     "celery",
     "django_celery_beat",
     "imagekit",
