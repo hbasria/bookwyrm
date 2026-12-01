@@ -8,6 +8,7 @@ from django.views.generic.base import TemplateView
 from django.views.i18n import JavaScriptCatalog
 
 from bookwyrm import settings, views
+from bookwyrm.views import client_api
 from bookwyrm.utils import regex
 
 USER_PATH = rf"^user/(?P<username>{regex.USERNAME})"
@@ -1084,6 +1085,39 @@ urlpatterns = [
     ),
     path("guided-tour/<tour>", views.toggle_guided_tour),
     re_path(r"^o/", include("oauth2_provider.urls", namespace="oauth2_provider")),
+    # client API for reading-tracker apps (dotlabs fork), see docs/api.md
+    path("api/v1/me", client_api.me_view, name="api-me"),
+    path("api/v1/books", client_api.books_view, name="api-books"),
+    path("api/v1/books/ids", client_api.book_ids_view, name="api-book-ids"),
+    path("api/v1/books/resolve", client_api.resolve_view, name="api-resolve"),
+    path("api/v1/books/<int:book_id>", client_api.book_view, name="api-book"),
+    path(
+        "api/v1/books/<int:book_id>/status",
+        client_api.status_view,
+        name="api-book-status",
+    ),
+    path(
+        "api/v1/books/<int:book_id>/rating",
+        client_api.rating_view,
+        name="api-book-rating",
+    ),
+    path(
+        "api/v1/books/<int:book_id>/reviews",
+        client_api.book_reviews_view,
+        name="api-book-reviews",
+    ),
+    path(
+        "api/v1/books/<int:book_id>/readthroughs",
+        client_api.book_readthroughs_view,
+        name="api-book-readthroughs",
+    ),
+    path("api/v1/reviews/<int:review_id>", client_api.review_view, name="api-review"),
+    path(
+        "api/v1/readthroughs/<int:readthrough_id>",
+        client_api.readthrough_view,
+        name="api-readthrough",
+    ),
+    path("api/v1/search", client_api.search_view, name="api-search"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 # Serves /static when DEBUG is true.

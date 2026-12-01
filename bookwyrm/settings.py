@@ -145,6 +145,25 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "bookwyrm.urls"
 
+# OAuth2 for client apps (dotlabs fork, docs/api.md). Mobile apps use the
+# authorization code flow with PKCE and a custom redirect scheme.
+OAUTH2_PROVIDER = {
+    "SCOPES": {
+        "read": "Read your shelves, ratings, reviews and reading dates",
+        "write": "Change your shelves, ratings, reviews and reading dates",
+    },
+    "DEFAULT_SCOPES": ["read"],
+    "PKCE_REQUIRED": True,
+    "ALLOWED_REDIRECT_URI_SCHEMES": env.list(
+        "OAUTH2_REDIRECT_SCHEMES", ["https", "openreads"]
+    ),
+    "ACCESS_TOKEN_EXPIRE_SECONDS": env.int("OAUTH2_ACCESS_TOKEN_SECONDS", 36000),
+    "REFRESH_TOKEN_EXPIRE_SECONDS": env.int(
+        "OAUTH2_REFRESH_TOKEN_SECONDS", 60 * 60 * 24 * 90
+    ),
+    "ROTATE_REFRESH_TOKEN": True,
+}
+
 
 default_loaders = [
     "django.template.loaders.filesystem.Loader",
