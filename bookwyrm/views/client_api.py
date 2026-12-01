@@ -16,6 +16,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
 from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.utils.cache import patch_vary_headers
 from django.views.decorators.csrf import csrf_exempt
 from oauth2_provider.oauth2_backends import get_oauthlib_core
 
@@ -64,6 +65,13 @@ def api_view(methods: dict[str, tuple[str, Callable[..., Any]]]):
 
     @csrf_exempt
     def view(request: HttpRequest, **kwargs):
+        response = dispatch(request, **kwargs)
+        # per-user data: no shared cache (nginx, CDN) may keep or replay it
+        response["Cache-Control"] = "no-store, private"
+        patch_vary_headers(response, ["Authorization"])
+        return response
+
+    def dispatch(request: HttpRequest, **kwargs):
         route = methods.get(request.method or "")
         if not route:
             response = _error(405, "method_not_allowed")

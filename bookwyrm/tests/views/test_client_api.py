@@ -117,6 +117,14 @@ class ClientApi(TestCase):
         self.assertEqual(result.json()["error"], "insufficient_scope")
         self.assertFalse(models.ShelfBook.objects.filter(user=self.user).exists())
 
+    def test_responses_are_never_cached(self, *_):
+        """per-user answers, and errors, carry no-store and vary on Authorization"""
+        for token in (None, ""):
+            result = self.call("get", "/api/v1/me", token=token)
+            self.assertIn("no-store", result["Cache-Control"])
+            self.assertIn("private", result["Cache-Control"])
+            self.assertIn("Authorization", result["Vary"])
+
     def test_method_not_allowed(self, *_):
         """only the listed methods"""
         result = self.call("post", "/api/v1/me", {})
