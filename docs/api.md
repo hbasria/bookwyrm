@@ -2,7 +2,8 @@
 
 A small JSON API for reading-tracker apps (first client: an Openreads fork).
 It lives only in this fork (`bookwyrm/views/client_api.py`); upstream BookWyrm
-has no client API yet (bookwyrm-social/bookwyrm#785).
+has no client API yet (bookwyrm-social/bookwyrm#785). To add it to your own
+instance, see [client-api-install.md](client-api-install.md).
 
 Base URL: `https://<instance>/api/v1`. Every response is JSON; errors are
 `{"error": "<code>", "detail": "<text>"}` with a 4xx/5xx status.
