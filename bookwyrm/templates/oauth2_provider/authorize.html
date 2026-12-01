@@ -1,0 +1,66 @@
+{% extends "oauth2_provider/base.html" %}
+{% load i18n %}
+
+{% block title %}{% blocktrans trimmed with app_name=application.name %}Authorize {{ app_name }}{% endblocktrans %}{% endblock %}
+
+{% block content %}
+<div class="columns is-centered">
+    <div class="column is-two-thirds-tablet is-half-desktop">
+        <div class="box">
+        {% if not error %}
+            <h1 class="title is-4">
+                {% blocktrans trimmed with app_name=application.name %}
+                Allow <strong>{{ app_name }}</strong> to use your account?
+                {% endblocktrans %}
+            </h1>
+
+            <p class="mb-3">
+                {% blocktrans trimmed with display_name=request.user.display_name username=request.user.username %}
+                You are signed in as {{ display_name }} ({{ username }}).
+                {% endblocktrans %}
+            </p>
+
+            <p>{% trans "The app asks to:" %}</p>
+            <div class="content">
+                <ul>
+                    {% for scope in scopes_descriptions %}
+                    <li>{{ scope }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <p class="help mb-4">
+                {% trans "It never sees your password. You can take access back at any time under" %}
+                <a href="{% url 'oauth2_provider:authorized-token-list' %}">{% trans "authorized apps" %}</a>.
+            </p>
+
+            <form id="authorizationForm" method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                    {% if field.is_hidden %}{{ field }}{% endif %}
+                {% endfor %}
+
+                {% if form.errors or form.non_field_errors %}
+                <div class="notification is-danger">
+                    {{ form.errors }}
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <div class="buttons is-right">
+                    <button class="button" type="submit">{% trans "Cancel" %}</button>
+                    <button class="button is-primary" type="submit" name="allow" value="Authorize">{% trans "Authorize" %}</button>
+                </div>
+            </form>
+        {% else %}
+            <h1 class="title is-4">{% trans "This app cannot be authorized" %}</h1>
+            <div class="notification is-danger">
+                <p><strong>{{ error.error }}</strong></p>
+                <p>{{ error.description }}</p>
+            </div>
+            <a class="button" href="{% url 'landing' %}">{% trans "Back to the home page" %}</a>
+        {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

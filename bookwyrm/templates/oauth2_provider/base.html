@@ -1,0 +1,9 @@
+{% extends 'layout.html' %}
+{% comment %}
+django-oauth-toolkit's own base template loads Bootstrap from a CDN, which the
+site's Content-Security-Policy blocks. Its pages (authorize, applications,
+authorized tokens) render inside BookWyrm's layout instead.
+{% endcomment %}
+{% load i18n %}
+
+{% block title %}{% trans "Connected apps" %}{% endblock %}
