@@ -125,6 +125,21 @@ When upstream releases a new version, a matching `<version>-api.<n>` release
 follows here. Upgrade with the new tag (A), image (B) or patch (C) instead of
 the upstream one, and follow upstream's release notes as usual.
 
+For the fork's maintainers, a new upstream release `vX.Y.Z` goes into the single
+`client-api` branch by merge, never by rebase:
+
+```bash
+git fetch upstream --tags
+git switch client-api
+git merge vX.Y.Z                 # resolve conflicts, if any, in the seven files
+# run bookwyrm/tests/views/test_client_api.py
+git tag -a vX.Y.Z-api.1 -m "BookWyrm vX.Y.Z + client API"
+git push origin client-api vX.Y.Z-api.1
+```
+
+then build `ghcr.io/hbasria/bookwyrm:vX.Y.Z-api.1` from upstream's `Dockerfile`
+and publish the release.
+
 ## Going back
 
 Check out (or pull) the upstream release tag again and rebuild. Registered

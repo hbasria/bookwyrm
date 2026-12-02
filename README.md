@@ -17,9 +17,9 @@
 > offered upstream, which does not accept AI-generated code. Please report problems with them
 > here, not to upstream.
 >
-> Branches: `main` mirrors upstream · `client-api` the API on upstream `main` ·
-> `client-api-v<version>` the API on an upstream release · `dotlabs` the deployment of
-> [bookwyrm.tr](https://bookwyrm.tr).
+> Branches: `main` mirrors upstream · `client-api` (default) the latest upstream release plus
+> the API; each new upstream release is merged in and tagged `<version>-api.<n>` · `dotlabs`
+> the deployment of [bookwyrm.tr](https://bookwyrm.tr).
 
 ## Welcome to the codebase!
 
