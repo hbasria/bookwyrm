@@ -2,6 +2,25 @@
 [![](https://img.shields.io/github/release/bookwyrm-social/bookwyrm.svg?colorB=58839b)](https://github.com/bookwyrm-social/bookwyrm/releases)
 [![Ruff](https://github.com/bookwyrm-social/bookwyrm/actions/workflows/python.yml/badge.svg?job=ruff)](https://github.com/bookwyrm-social/bookwyrm/actions/workflows/python.yml)
 
+> [!NOTE]
+> **This is a fork of [bookwyrm-social/bookwyrm](https://github.com/bookwyrm-social/bookwyrm),
+> which it follows as upstream.** It adds a client API (`/api/v1`) with OAuth 2.0, so
+> reading-tracker apps such as [Openreads](https://github.com/mateusz-bak/openreads) can sync a
+> user's shelves, reading dates, ratings and reviews
+> ([API](docs/api.md) · [install on your instance](docs/client-api-install.md) ·
+> [releases](https://github.com/hbasria/bookwyrm/releases)).
+>
+> Until upstream BookWyrm has its own API and OAuth support
+> ([bookwyrm-social/bookwyrm#785](https://github.com/bookwyrm-social/bookwyrm/issues/785)),
+> this continues as a separate fork, released on top of each upstream release as
+> `<version>-api.<n>`. The additions were written with an AI coding assistant and are not
+> offered upstream, which does not accept AI-generated code. Please report problems with them
+> here, not to upstream.
+>
+> Branches: `main` mirrors upstream · `client-api` the API on upstream `main` ·
+> `client-api-v<version>` the API on an upstream release · `dotlabs` the deployment of
+> [bookwyrm.tr](https://bookwyrm.tr).
+
 ## Welcome to the codebase!
 
 BookWyrm is a social network for tracking your reading, talking about books, writing reviews, and discovering what to read next. Federation allows BookWyrm users to join small, trusted communities that can connect with one another, and with other ActivityPub services like [Mastodon](https://joinmastodon.org/) and [Pleroma](http://pleroma.social/).
