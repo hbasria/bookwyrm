@@ -1,0 +1,8 @@
+#!/bin/bash
+# `python manage.py` with Flect's environment mapped, for a shell inside the
+# web container: bw-manage admin_code, bw-manage populate_streams, ...
+set -euo pipefail
+# shellcheck source=flect-env.sh
+. /usr/local/lib/flect-env.sh
+cd /app
+exec python manage.py "$@"

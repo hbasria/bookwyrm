@@ -18,8 +18,8 @@
 > here, not to upstream.
 >
 > Branches: `main` mirrors upstream · `client-api` (default) the latest upstream release plus
-> the API; each new upstream release is merged in and tagged `<version>-api.<n>` · `dotlabs`
-> the deployment of [bookwyrm.tr](https://bookwyrm.tr).
+> the API; each new upstream release is merged in and tagged `<version>-api.<n>`. The
+> deployment of [bookwyrm.tr](https://bookwyrm.tr) on Flect is in `deploy/flect/`.
 
 ## Welcome to the codebase!
 

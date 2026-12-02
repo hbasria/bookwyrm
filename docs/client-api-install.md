@@ -15,13 +15,17 @@ and released on top of each upstream release:
 
 ## What it changes
 
-Seven files on top of the upstream release, and nothing else:
+On top of the upstream release:
 
 - `bookwyrm/views/client_api.py`, `bookwyrm/urls.py`: the API under `/api/v1`.
-- `bookwyrm/settings.py`: an `OAUTH2_PROVIDER` block, and `oauth2_provider`
-  moved after `bookwyrm` in `INSTALLED_APPS`.
+- `bookwyrm/settings.py`: an `OAUTH2_PROVIDER` block, `oauth2_provider`
+  moved after `bookwyrm` in `INSTALLED_APPS`, and `EMAIL_TIMEOUT` (15 s by
+  default) so a stalled mail server cannot hang a web request.
 - `bookwyrm/templates/oauth2_provider/`: the consent page in BookWyrm's layout.
 - tests and these docs.
+- `deploy/flect/` and `.github/workflows/flect-images.yml`: how
+  https://bookwyrm.tr runs on the Flect platform. Nothing in a standard
+  Docker Compose install reads them; ignore them.
 
 **No database migrations.** The OAuth tables come from django-oauth-toolkit,
 which upstream already installs. You can switch to this release and back to

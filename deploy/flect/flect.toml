@@ -1,0 +1,80 @@
+# bookwyrm.tr on Flect: org dotlabs, workspace oss, project bookwyrm.
+# Deploy from this directory: flect deploy   (see README.md first)
+#
+# Three services, each with its own volume: web (the bookwyrm-flect image:
+# nginx, gunicorn, celery worker and beat), db (Postgres 17) and redis.
+# No Flect database or KV resource: BookWyrm needs PostgreSQL and a plain
+# Redis connection, which Flect resources do not provide.
+
+[app]
+name   = "bookwyrm"
+scope  = "oss/bookwyrm/production"
+domain = "bookwyrm.tr"
+
+[services.web]
+image    = "ghcr.io/hbasria/bookwyrm-flect:v0.9.5-8"
+port     = 8080
+public   = true
+memoryMb = 1536
+cpuMhz   = 1000
+calls    = ["db", "redis"]
+secrets  = ["SECRET_KEY", "POSTGRES_PASSWORD", "REDIS_PASSWORD", "EMAIL_HOST_PASSWORD"]
+health   = { path = "/healthz", interval = "30s", timeout = 10 }
+# One volume only: the broker places each volume on a node of its own choice,
+# and two volumes on different nodes would leave web unplaceable. /app/exports
+# (user export downloads, uploaded import archives) stays in the container:
+# temporary files, lost on a redeploy, regenerated on request.
+volumes  = [{ path = "/app/images", size = "20GiB" }]
+
+[services.web.vars]
+DOMAIN                      = "bookwyrm.tr"
+ALLOWED_HOSTS               = "bookwyrm.tr"
+DEBUG                       = "false"
+# tr_TR exists in locale/ but is not in settings.LANGUAGES yet
+LANGUAGE_CODE               = "en-us"
+DEFAULT_LANGUAGE            = "Turkish"
+POSTGRES_USER               = "bookwyrm"
+POSTGRES_DB                 = "bookwyrm"
+MEDIA_ROOT                  = "images/"
+STATIC_ROOT                 = "static/"
+USE_S3                      = "false"
+ENABLE_THUMBNAIL_GENERATION = "true"
+ENABLE_PREVIEW_IMAGES       = "false"
+MAX_STREAM_LENGTH           = "200"
+SEARCH_TIMEOUT              = "5"
+QUERY_TIMEOUT               = "5"
+CELERY_CONCURRENCY          = "8"
+# Mail through Brevo's SMTP relay; the SMTP key is the EMAIL_HOST_PASSWORD
+# secret. Mail is sent as hello@bookwyrm.tr (the domain must be verified in
+# Brevo, with its SPF/DKIM records on Cloudflare).
+EMAIL_HOST                  = "smtp-relay.brevo.com"
+EMAIL_PORT                  = "587"
+EMAIL_HOST_USER             = "c647f4001@smtp-brevo.com"
+EMAIL_USE_TLS               = "true"
+EMAIL_USE_SSL               = "false"
+EMAIL_SENDER_NAME           = "hello"
+EMAIL_SENDER_DOMAIN         = "bookwyrm.tr"
+
+[services.db]
+image    = "postgres:17"
+port     = 5432
+memoryMb = 512
+cpuMhz   = 500
+health   = false
+secrets  = ["POSTGRES_PASSWORD"]
+volumes  = [{ path = "/var/lib/postgresql/data", size = "20GiB", owner = "999:999" }]
+
+[services.db.vars]
+POSTGRES_USER = "bookwyrm"
+POSTGRES_DB   = "bookwyrm"
+# a sub-directory: the volume root is not guaranteed empty
+PGDATA        = "/var/lib/postgresql/data/pgdata"
+
+[services.redis]
+image    = "ghcr.io/hbasria/bookwyrm-redis:7.2.1-1"
+port     = 6379
+memoryMb = 192
+cpuMhz   = 200
+health   = false
+secrets  = ["REDIS_PASSWORD"]
+volumes  = [{ path = "/data", size = "2GiB", owner = "999:999" }]
